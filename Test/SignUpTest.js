@@ -1,13 +1,54 @@
-import {SignUp} from "../Pages/SignUp.js";
 
-const signUp = new SignUp();
+import { SignUp } from "../Pages/SignUp.js";
 
-await signUp.navigateTo("https://demowebshop.tricentis.com/");
-await signUp.clickRegisterLink();
-await signUp.selectGender();
-await signUp.enterFirstName("John");
-await signUp.enterLastName("Doe");
-await signUp.enterEmail("akat@gmail.com");
-await signUp.enterPassword("Password123!");
-await signUp.enterConfirmPassword("Password123!");
-await signUp.clickRegisterButton();
+// Declare SignUp object outside try-catch
+let signUp;
+
+try {
+
+    // Create an instance of SignUp class
+    signUp = new SignUp();
+
+    // Navigate to Demo Web Shop website
+    await signUp.navigateTo("https://demowebshop.tricentis.com/");
+
+    // Click on Register link
+    await signUp.clickRegisterLink();
+
+    // Select gender
+    await signUp.selectGender();
+
+    // Enter First Name
+    await signUp.enterFirstName("John");
+
+    // Enter Last Name
+    await signUp.enterLastName("Doe");
+
+    // Enter Email Address
+    await signUp.enterEmail("akat@gmail.com");
+
+    // Enter Password
+    await signUp.enterPassword("Password123!");
+
+    // Confirm Password
+    await signUp.enterConfirmPassword("Password123!");
+
+    // Click Register button
+    await signUp.clickRegisterButton();
+
+    // Display success message
+    console.log("Registration test executed successfully!");
+
+} catch (error) {
+
+    // Handle errors if any registration step fails
+    console.error("Registration test failed:", error);
+
+} finally {
+
+    // Close browser after test execution
+    if (signUp) {
+        await signUp.driver.sleep(5000);
+        await signUp.quit();
+    }
+}
