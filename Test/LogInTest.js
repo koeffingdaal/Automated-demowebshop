@@ -17,7 +17,9 @@ try {
   await logIn.driver.sleep(2000);
 
   // Check: the "Log out" link only appears when login works
-  const logoutLink = await logIn.driver.findElements(By.className("ico-logout"));
+  const logoutLink = await logIn.driver.findElements(
+    By.className("ico-logout"),
+  );
 
   if (logoutLink.length > 0) {
     console.log("✅ PASS: Login successful");
@@ -25,8 +27,8 @@ try {
     console.log("❌ FAIL: Login failed");
   }
 } catch (error) {
-  console.log("❌ FAIL: Test stopped because of an error");
-  console.log(error.message);
+    console.log("❌ FAIL: Test stopped because of an error");
+    console.log(error.message);
 } finally {
   if (logIn) {
     await logIn.quit();
