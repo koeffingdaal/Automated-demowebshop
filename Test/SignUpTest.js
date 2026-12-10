@@ -1,4 +1,4 @@
-
+import { By } from "selenium-webdriver";
 import { SignUp } from "../Pages/SignUp.js";
 
 // Declare SignUp object outside try-catch
@@ -25,7 +25,7 @@ try {
     await signUp.enterLastName("Doe");
 
     // Enter Email Address
-    await signUp.enterEmail("akat@gmail.com");
+    await signUp.enterEmail("akaasas7s7at@gmail.com");
 
     // Enter Password
     await signUp.enterPassword("Password123!");
@@ -37,7 +37,13 @@ try {
     await signUp.clickRegisterButton();
 
     // Display success message
-    console.log("Registration test executed successfully!");
+    const logoutLink = await signUp.driver.findElements(By.className("ico-logout"));
+    
+      if (logoutLink.length > 0) {
+        console.log("✅ PASS: Registration Test successful");
+      } else {
+        console.log("❌ FAIL: Registration Test failed");
+      }
 
 } catch (error) {
 
