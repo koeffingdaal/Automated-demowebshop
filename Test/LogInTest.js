@@ -9,9 +9,9 @@ try {
   // Steps
   await logIn.navigateTo("https://demowebshop.tricentis.com/");
   await logIn.clickLogin();
-  await logIn.EnterEmail("akat@gmail.com");
-  await logIn.EnterPassword("Password123!");
-  await logIn.clickLogInButton();
+  await logIn.enterEmail("akat@gmail.com");
+  await logIn.enterPassword("Password123!");
+  await logIn.clickLoginButton();
 
   // Wait for the page to load after login
   await logIn.driver.sleep(2000);
