@@ -1,15 +1,23 @@
 {
-  "name": "selenium",
+  "name": "demowebshop",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/koeffingdaal/Automated-demowebshop.git"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
+  "bugs": {
+    "url": "https://github.com/koeffingdaal/Automated-demowebshop/issues"
+  },
+  "homepage": "https://github.com/koeffingdaal/Automated-demowebshop#readme",
   "dependencies": {
     "selenium-webdriver": "^4.51.0"
   }

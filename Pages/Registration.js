@@ -1,0 +1,95 @@
+import { Base } from "./Base.js";
+import { By, until } from "selenium-webdriver";
+import assert from "node:assert/strict";
+
+const TIMEOUT = 15000;
+
+class Registration extends Base {
+  constructor() {
+    super();
+
+    this.registerClick = By.xpath(
+      "/html/body/div[4]/div[1]/div[1]/div[2]/div[1]/ul/li[1]/a",
+    );
+    // Locators for Gender radio buttons
+    this.clickGenderMale = By.id("gender-male");
+    this.clickGenderFemale = By.id("gender-female");
+
+    // Locators for Registration form input fields
+    this.firstNameInput = By.id("FirstName");
+    this.lastNameInput = By.id("LastName");
+    this.emailInput = By.id("Email");
+    this.passwordInput = By.id("Password");
+    this.confirmPasswordInput = By.id("ConfirmPassword");
+
+    // Locator for the Register button
+    this.registerButton = By.id("register-button");
+    this.accountEmailLocator = By.className("account");
+  }
+
+  async waitForVisible(locator) {
+    const element = await this.driver.wait(
+      until.elementLocated(locator),
+      TIMEOUT,
+    );
+
+    await this.driver.wait(until.elementIsVisible(element), TIMEOUT);
+
+    return element;
+  }
+
+  async clickRegister() {
+    const register = await this.waitForVisible(this.registerClick);
+    await register.click();
+  }
+
+  async selectGender() {
+    const gender = await this.waitForVisible(this.clickGenderMale);
+    await gender.click();
+  }
+
+  async inputFirstName(firstName) {
+    const enterFirstName = await this.waitForVisible(this.firstNameInput);
+    await enterFirstName.sendKeys(firstName);
+  }
+
+  async inputLastName(lastName) {
+    const enterLastName = await this.waitForVisible(this.lastNameInput);
+    await enterLastName.sendKeys(lastName);
+  }
+
+  async inputEmail(email) {
+    const enterEmail = await this.waitForVisible(this.emailInput);
+    await enterEmail.sendKeys(email);
+  }
+
+  async inputPassword(password) {
+    const enterPassword = await this.waitForVisible(this.passwordInput);
+    await enterPassword.sendKeys(password);
+  }
+
+  async inputConfirmPassword(confirmPassword) {
+    const enterConfirmPassword = await this.waitForVisible(
+      this.confirmPasswordInput,
+    );
+    await enterConfirmPassword.sendKeys(confirmPassword);
+  }
+
+  async clickRegisterButton() {
+    const submitRegisterButton = await this.waitForVisible(this.registerButton);
+    await submitRegisterButton.click();
+  }
+
+  async verifySuccessMessage() {
+    const element = await this.driver.wait(
+      until.elementLocated(By.css(".result")),
+      10000,
+    );
+    await this.driver.wait(until.elementIsVisible(element), 10000);
+
+    const message = await element.getText();
+    assert.equal(message.trim(), "Your registration completed");
+  }
+}
+
+export { Registration };
