@@ -116,6 +116,65 @@ async verifyAccountNotCreated() {
   const success = await this.driver.findElements(By.css(".result"));
   assert.equal(success.length, 0, "Success message appeared");
 }
+
+async clickLogout() {
+  const logout = await this.driver.wait(
+    until.elementLocated(By.css("a.ico-logout")),
+    10000
+  );
+  await logout.click();
+}
+
+async verifyEmailAlreadyExists() {
+  const element = await this.driver.wait(
+    until.elementLocated(By.css(".validation-summary-errors")),
+    10000
+  );
+  await this.driver.wait(until.elementIsVisible(element), 10000);
+
+  const message = await element.getText();
+  assert.ok(
+    message.includes("The specified email already exists"),
+    `Unexpected message: ${message}`
+  );
+}
+
+async verifyInvalidEmailMessage() {
+  const element = await this.driver.wait(
+    until.elementLocated(By.css("[data-valmsg-for='Email']")),
+    10000
+  );
+  await this.driver.wait(until.elementTextIs(element, "Wrong email"), 10000);
+}
+
+async verifyMinPasswordMessage() {
+  const element = await this.driver.wait(
+    until.elementLocated(By.css("[data-valmsg-for='Password']")),
+    10000
+  );
+  await this.driver.wait(until.elementIsVisible(element), 10000);
+
+  const message = await element.getText();
+  assert.ok(
+    message.includes("should have at least 6 characters"),
+    `Unexpected message: ${message}`
+  );
+}
+
+async verifyPasswordMismatchMessage() {
+  const element = await this.driver.wait(
+    until.elementLocated(By.css("[data-valmsg-for='ConfirmPassword']")),
+    10000
+  );
+  await this.driver.wait(until.elementIsVisible(element), 10000);
+
+  const message = await element.getText();
+  assert.ok(
+    message.includes("do not match"),
+    `Unexpected message: ${message}`
+  );
+}
+
 }
 
 export { Registration };
