@@ -17,7 +17,7 @@ test("Test 1: Register with valid details", async () => {
   const firstName = "Ummy";
   const lastName = "Habiba";
   // const email = `tasin${Date.now()}@gmail.com`;
-  const email = "uhabiba13@gmail.com";
+  const email = "uhabiba135@gmail.com";
   const password = "T@s1n1221@@@";
   const confirmPassword = "T@s1n1221@@@";
 
@@ -31,4 +31,12 @@ test("Test 1: Register with valid details", async () => {
   await result.clickRegisterButton();
 
   await result.verifySuccessMessage();
+});
+
+test("Test 2: Submit the form with all fields empty", async () => {
+  await result.clickRegister();
+  await result.clickRegisterButton();
+
+  await result.verifyRequiredFieldMessages();
+  await result.verifyAccountNotCreated();
 });

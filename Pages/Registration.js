@@ -70,7 +70,7 @@ class Registration extends Base {
 
   async inputConfirmPassword(confirmPassword) {
     const enterConfirmPassword = await this.waitForVisible(
-      this.confirmPasswordInput,
+      this.confirmPasswordInput
     );
     await enterConfirmPassword.sendKeys(confirmPassword);
   }
@@ -90,6 +90,32 @@ class Registration extends Base {
     const message = await element.getText();
     assert.equal(message.trim(), "Your registration completed");
   }
+
+  async verifyRequiredFieldMessages() {
+  const expected = {
+    FirstName: "First name is required.",
+    LastName: "Last name is required.",
+    Email: "Email is required.",
+    Password: "Password is required.",
+    ConfirmPassword: "Password is required.",
+  };
+
+  for (const [field, text] of Object.entries(expected)) {
+    const element = await this.driver.wait(
+      until.elementLocated(By.css(`[data-valmsg-for='${field}']`)),
+      10000
+    );
+    await this.driver.wait(until.elementTextIs(element, text), 10000);
+  }
+}
+
+async verifyAccountNotCreated() {
+  const currentUrl = await this.driver.getCurrentUrl();
+  assert.ok(currentUrl.includes("/register"), "User left the Register page");
+
+  const success = await this.driver.findElements(By.css(".result"));
+  assert.equal(success.length, 0, "Success message appeared");
+}
 }
 
 export { Registration };
