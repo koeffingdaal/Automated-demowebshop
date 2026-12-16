@@ -69,9 +69,7 @@ class Registration extends Base {
   }
 
   async inputConfirmPassword(confirmPassword) {
-    const enterConfirmPassword = await this.waitForVisible(
-      this.confirmPasswordInput,
-    );
+    const enterConfirmPassword = await this.waitForVisible(this.confirmPasswordInput);
     await enterConfirmPassword.sendKeys(confirmPassword);
   }
 

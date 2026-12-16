@@ -15,8 +15,6 @@ class LogIn extends Base {
     this.logInButtonClick = By.css("input.login-button");
     this.accountLink = By.css("a.account");
     this.logOutLink = By.css("a.ico-logout");
-
-    // in the constructor
     this.forgotPasswordLink = By.css("a[href='/passwordrecovery']");
     this.recoverButton = By.css("input.password-recovery-button");
     this.recoveryResult = By.css(".result");
