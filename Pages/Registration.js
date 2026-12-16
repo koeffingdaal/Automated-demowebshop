@@ -70,7 +70,7 @@ class Registration extends Base {
 
   async inputConfirmPassword(confirmPassword) {
     const enterConfirmPassword = await this.waitForVisible(
-      this.confirmPasswordInput
+      this.confirmPasswordInput,
     );
     await enterConfirmPassword.sendKeys(confirmPassword);
   }
@@ -92,89 +92,79 @@ class Registration extends Base {
   }
 
   async verifyRequiredFieldMessages() {
-  const expected = {
-    FirstName: "First name is required.",
-    LastName: "Last name is required.",
-    Email: "Email is required.",
-    Password: "Password is required.",
-    ConfirmPassword: "Password is required.",
-  };
+    const expected = {
+      FirstName: "First name is required.",
+      LastName: "Last name is required.",
+      Email: "Email is required.",
+      Password: "Password is required.",
+      ConfirmPassword: "Password is required.",
+    };
 
-  for (const [field, text] of Object.entries(expected)) {
-    const element = await this.driver.wait(
-      until.elementLocated(By.css(`[data-valmsg-for='${field}']`)),
-      10000
-    );
-    await this.driver.wait(until.elementTextIs(element, text), 10000);
+    for (const [field, text] of Object.entries(expected)) {
+      const element = await this.driver.wait(
+        until.elementLocated(By.css(`[data-valmsg-for='${field}']`)),
+        10000,
+      );
+      await this.driver.wait(until.elementTextIs(element, text), 10000);
+    }
   }
-}
 
-async verifyAccountNotCreated() {
-  const currentUrl = await this.driver.getCurrentUrl();
-  assert.ok(currentUrl.includes("/register"), "User left the Register page");
+  async verifyAccountNotCreated() {
+    const currentUrl = await this.driver.getCurrentUrl();
+    assert.ok(currentUrl.includes("/register"), "User left the Register page");
 
-  const success = await this.driver.findElements(By.css(".result"));
-  assert.equal(success.length, 0, "Success message appeared");
-}
+    const success = await this.driver.findElements(By.css(".result"));
+    assert.equal(success.length, 0, "Success message appeared");
+  }
 
-async clickLogout() {
-  const logout = await this.driver.wait(
-    until.elementLocated(By.css("a.ico-logout")),
-    10000
-  );
-  await logout.click();
-}
+  async clickLogout() {
+    const logout = await this.driver.wait(
+      until.elementLocated(By.css("a.ico-logout")),
+      10000,
+    );
+    await logout.click();
+  }
 
-async verifyEmailAlreadyExists() {
-  const element = await this.driver.wait(
-    until.elementLocated(By.css(".validation-summary-errors")),
-    10000
-  );
-  await this.driver.wait(until.elementIsVisible(element), 10000);
+  async verifyEmailAlreadyExists() {
+    const element = await this.driver.wait(
+      until.elementLocated(By.css(".validation-summary-errors")),
+      10000,
+    );
+    await this.driver.wait(until.elementIsVisible(element), 10000);
 
-  const message = await element.getText();
-  assert.ok(
-    message.includes("The specified email already exists"),
-    `Unexpected message: ${message}`
-  );
-}
+    const message = await element.getText();
+    assert.ok(
+      message.includes("The specified email already exists"),
+      `Unexpected message: ${message}`,
+    );
+  }
 
-async verifyInvalidEmailMessage() {
-  const element = await this.driver.wait(
-    until.elementLocated(By.css("[data-valmsg-for='Email']")),
-    10000
-  );
-  await this.driver.wait(until.elementTextIs(element, "Wrong email"), 10000);
-}
+  async verifyInvalidEmailMessage() {
+    const element = await this.driver.wait(
+      until.elementLocated(By.css("[data-valmsg-for='Email']")),
+      10000,
+    );
+    await this.driver.wait(until.elementTextIs(element, "Wrong email"), 10000);
+  }
 
-async verifyMinPasswordMessage() {
-  const element = await this.driver.wait(
-    until.elementLocated(By.css("[data-valmsg-for='Password']")),
-    10000
-  );
-  await this.driver.wait(until.elementIsVisible(element), 10000);
+  async verifyMinPasswordMessage() {
+    const element = await this.waitForVisible(By.css("[data-valmsg-for='Password']"), TIMEOUT);
+    const message = await element.getText();
+    assert.ok(
+      message.includes("should have at least 6 characters"),
+      `Unexpected message: ${message}`,
+    );
+  }
 
-  const message = await element.getText();
-  assert.ok(
-    message.includes("should have at least 6 characters"),
-    `Unexpected message: ${message}`
-  );
-}
+  async verifyPasswordMismatchMessage() {
+    const element = await this.waitForVisible(By.css("[data-valmsg-for='ConfirmPassword']"), TIMEOUT);
 
-async verifyPasswordMismatchMessage() {
-  const element = await this.driver.wait(
-    until.elementLocated(By.css("[data-valmsg-for='ConfirmPassword']")),
-    10000
-  );
-  await this.driver.wait(until.elementIsVisible(element), 10000);
-
-  const message = await element.getText();
-  assert.ok(
-    message.includes("do not match"),
-    `Unexpected message: ${message}`
-  );
-}
-
+    const message = await element.getText();
+    assert.ok(
+      message.includes("do not match"),
+      `Unexpected message: ${message}`,
+    );
+  }
 }
 
 export { Registration };
