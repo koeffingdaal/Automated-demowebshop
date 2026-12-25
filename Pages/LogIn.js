@@ -2,8 +2,6 @@ import { Base } from "./Base.js";
 import { By } from "selenium-webdriver";
 import assert from "node:assert/strict";
 
-const TIMEOUT = 10000;
-
 class LogIn extends Base {
   constructor() {
     super();
@@ -18,25 +16,6 @@ class LogIn extends Base {
     this.forgotPasswordLink = By.css("a[href='/passwordrecovery']");
     this.recoverButton = By.css("input.password-recovery-button");
     this.recoveryResult = By.css(".result");
-  }
-
-  // Finds a fresh element on every retry, so a page reload
-  // between "find" and "use" can't cause a stale element error.
-  async waitForVisible(locator) {
-    return this.driver.wait(async () => {
-      try {
-        const element = await this.driver.findElement(locator);
-        return (await element.isDisplayed()) ? element : false;
-      } catch (error) {
-        if (
-          error.name === "NoSuchElementError" ||
-          error.name === "StaleElementReferenceError"
-        ) {
-          return false; // not ready yet, retry
-        }
-        throw error;
-      }
-    }, TIMEOUT);
   }
 
   async clickLogIn() {
@@ -60,38 +39,10 @@ class LogIn extends Base {
   }
 
   async verifyUserLoggedIn(email) {
-    await this.driver.wait(
-      async () => {
-        try {
-          const account = await this.driver.findElement(this.accountLink);
-          return (await account.getText()).trim() === email;
-        } catch (error) {
-          if (
-            error.name === "NoSuchElementError" ||
-            error.name === "StaleElementReferenceError"
-          ) {
-            return false;
-          }
-          throw error;
-        }
-      },
-      TIMEOUT,
-      `Header did not show ${email}`,
-    );
+    await this.waitForText(this.accountLink, email);
 
     const logout = await this.driver.findElements(this.logOutLink);
     assert.equal(logout.length, 1, "Log out link is not shown");
-  }
-
-  async verifyLoginError() {
-    const error = await this.waitForVisible(
-      By.css(".validation-summary-errors"),
-    );
-    const message = await error.getText();
-    assert.ok(
-      message.includes("Login was unsuccessful"),
-      `Unexpected message: ${message}`,
-    );
   }
 
   async verifyUserLoggedOut() {

@@ -1,16 +1,12 @@
 import { Base } from "./Base.js";
-import { By, until } from "selenium-webdriver";
+import { By } from "selenium-webdriver";
 import assert from "node:assert/strict";
-
-const TIMEOUT = 15000;
 
 class Registration extends Base {
   constructor() {
     super();
 
-    this.registerClick = By.xpath(
-      "/html/body/div[4]/div[1]/div[1]/div[2]/div[1]/ul/li[1]/a",
-    );
+    this.registerClick = By.css("a.ico-register");
     // Locators for Gender radio buttons
     this.clickGenderMale = By.id("gender-male");
     this.clickGenderFemale = By.id("gender-female");
@@ -24,18 +20,6 @@ class Registration extends Base {
 
     // Locator for the Register button
     this.registerButton = By.id("register-button");
-    this.accountEmailLocator = By.className("account");
-  }
-
-  async waitForVisible(locator) {
-    const element = await this.driver.wait(
-      until.elementLocated(locator),
-      TIMEOUT,
-    );
-
-    await this.driver.wait(until.elementIsVisible(element), TIMEOUT);
-
-    return element;
   }
 
   async clickRegister() {
@@ -69,7 +53,9 @@ class Registration extends Base {
   }
 
   async inputConfirmPassword(confirmPassword) {
-    const enterConfirmPassword = await this.waitForVisible(this.confirmPasswordInput);
+    const enterConfirmPassword = await this.waitForVisible(
+      this.confirmPasswordInput,
+    );
     await enterConfirmPassword.sendKeys(confirmPassword);
   }
 
@@ -79,12 +65,7 @@ class Registration extends Base {
   }
 
   async verifySuccessMessage() {
-    const element = await this.driver.wait(
-      until.elementLocated(By.css(".result")),
-      10000,
-    );
-    await this.driver.wait(until.elementIsVisible(element), 10000);
-
+    const element = await this.waitForVisible(By.css(".result"));
     const message = await element.getText();
     assert.equal(message.trim(), "Your registration completed");
   }
@@ -99,11 +80,7 @@ class Registration extends Base {
     };
 
     for (const [field, text] of Object.entries(expected)) {
-      const element = await this.driver.wait(
-        until.elementLocated(By.css(`[data-valmsg-for='${field}']`)),
-        10000,
-      );
-      await this.driver.wait(until.elementTextIs(element, text), 10000);
+      await this.waitForText(By.css(`[data-valmsg-for='${field}']`), text);
     }
   }
 
@@ -116,20 +93,14 @@ class Registration extends Base {
   }
 
   async clickLogout() {
-    const logout = await this.driver.wait(
-      until.elementLocated(By.css("a.ico-logout")),
-      10000,
-    );
+    const logout = await this.waitForVisible(By.css("a.ico-logout"));
     await logout.click();
   }
 
   async verifyEmailAlreadyExists() {
-    const element = await this.driver.wait(
-      until.elementLocated(By.css(".validation-summary-errors")),
-      10000,
+    const element = await this.waitForVisible(
+      By.css(".validation-summary-errors"),
     );
-    await this.driver.wait(until.elementIsVisible(element), 10000);
-
     const message = await element.getText();
     assert.ok(
       message.includes("The specified email already exists"),
@@ -138,15 +109,14 @@ class Registration extends Base {
   }
 
   async verifyInvalidEmailMessage() {
-    const element = await this.driver.wait(
-      until.elementLocated(By.css("[data-valmsg-for='Email']")),
-      10000,
-    );
-    await this.driver.wait(until.elementTextIs(element, "Wrong email"), 10000);
+    const locator = By.css("[data-valmsg-for='Email']");
+    await this.waitForText(locator, "Wrong email");
   }
 
   async verifyMinPasswordMessage() {
-    const element = await this.waitForVisible(By.css("[data-valmsg-for='Password']"), TIMEOUT);
+    const element = await this.waitForVisible(
+      By.css("[data-valmsg-for='Password']"),
+    );
     const message = await element.getText();
     assert.ok(
       message.includes("should have at least 6 characters"),
@@ -155,7 +125,9 @@ class Registration extends Base {
   }
 
   async verifyPasswordMismatchMessage() {
-    const element = await this.waitForVisible(By.css("[data-valmsg-for='ConfirmPassword']"), TIMEOUT);
+    const element = await this.waitForVisible(
+      By.css("[data-valmsg-for='ConfirmPassword']"),
+    );
 
     const message = await element.getText();
     assert.ok(

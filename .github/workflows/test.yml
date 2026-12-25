@@ -1,0 +1,39 @@
+name: UI tests
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEMO_SHOP_EMAIL: ${{ secrets.DEMO_SHOP_EMAIL }}
+      DEMO_SHOP_PASSWORD: ${{ secrets.DEMO_SHOP_PASSWORD }}
+      DEMO_SHOP_RECOVERY_EMAIL: ${{ secrets.DEMO_SHOP_RECOVERY_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: google-chrome --version
+      - run: npm run test:ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selenium-test-report
+          path: test-results/junit.xml
+          if-no-files-found: warn

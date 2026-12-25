@@ -7,19 +7,23 @@ UI test automation for the [Tricentis Demo Web Shop](https://demowebshop.tricent
 - JavaScript (ES modules)
 - Selenium WebDriver 4
 - Node.js built-in test runner (`node:test`) and `node:assert`
-- Google Chrome
+- Google Chrome (headless by default)
+- GitHub Actions CI with JUnit test reports
 
 ## Project structure
 
 ```
 Automated-demowebshop/
 ├── Pages/
-│   ├── Base.js                 # Browser setup, navigation, teardown
+│   ├── Base.js                 # Shared browser setup, waits, navigation, teardown
 │   ├── LogIn.js                # Login, logout and password recovery page actions
 │   └── Registration.js         # Registration page actions and checks
 ├── Test/
 │   ├── LogIn.test.js           # TC_LOG_001 to TC_LOG_005
 │   └── Registration.test.js    # TC_REG_001 to TC_REG_006
+│   ├── browser-fixture.js      # Shared test browser lifecycle
+│   └── config.js               # Validated environment-based configuration
+├── .github/workflows/test.yml  # Pull request and main-branch CI
 ├── Demo_Web_Shop_Test_Cases_v2.xlsx
 ├── Test Plan — Tricentis Demo Web Shop.pdf
 └── package.json
@@ -40,25 +44,44 @@ cd Automated-demowebshop
 npm install
 ```
 
-### Test account
+### Configuration
 
-Some login tests need an existing account. Register one on the demo site, then update the email and password in `Test/LogIn.test.js`. Use a throwaway password that you don't use anywhere else.
+Configuration is read from environment variables; defaults target the public demo shop and run Chrome headlessly.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `BASE_URL` | `https://demowebshop.tricentis.com/` | Shop base URL |
+| `BROWSER` | `chrome` | Browser (currently Chrome only) |
+| `HEADLESS` | `true` | Run Chrome without a visible window |
+| `WAIT_TIMEOUT_MS` | `10000` | Explicit wait timeout |
+| `DEMO_SHOP_EMAIL` / `DEMO_SHOP_PASSWORD` | unset | Existing account for valid-login and logout tests |
+| `DEMO_SHOP_RECOVERY_EMAIL` | unset | Opt in to the email-recovery test |
+
+Set the optional account values in your shell or repository Actions secrets. Tests requiring absent credentials are reported as skipped, not failed. Recovery is opt-in because it requests an email from the external demo service. Use a throwaway account and password.
 
 ### Running the tests
 
 ```bash
-# All tests
-node --test
+# Syntax checks
+npm run check
 
-# One suite
-node --test Test/LogIn.test.js
-node --test Test/Registration.test.js
+# Configuration unit tests
+npm run test:unit
+
+# Browser-based UI tests
+npm run test:e2e
+
+# All browser and configuration tests (serial execution)
+npm test
+
+# CI-compatible JUnit report in test-results/junit.xml
+npm run test:ci
 
 # One test case
 node --test --test-name-pattern="TC_LOG_001" Test/LogIn.test.js
 ```
 
-Each test opens a new Chrome window and closes it when it finishes.
+Selenium Manager resolves the matching ChromeDriver. Each test gets a fresh Chrome session; shared hooks close it after each test, including failed tests. The CI workflow runs checks and tests on pull requests and uploads the JUnit report.
 
 ## Automated test coverage
 

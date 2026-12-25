@@ -1,86 +1,83 @@
-import { test, beforeEach, afterEach } from "node:test";
+import { test } from "node:test";
 import { LogIn } from "../Pages/LogIn.js";
+import { config } from "./config.js";
+import { useBrowser } from "./browser-fixture.js";
 
 test.describe("Login and Logout", () => {
-  let result;
-  const url = "https://demowebshop.tricentis.com/";
-  
-  beforeEach(async () => {
-    result = new LogIn();
-    await result.navigateTo(url);
-  });
+  const page = useBrowser(LogIn);
+  const email = process.env.DEMO_SHOP_EMAIL;
+  const password = process.env.DEMO_SHOP_PASSWORD;
 
-  afterEach(async () => {
-    await result.quitBrowser();
-  });
+  test(
+    "TC_LOG_001: Log in with valid credentials",
+    { skip: !email || !password },
+    async () => {
+      await page().clickLogIn();
+      await page().inputEmail(email);
+      await page().inputPassword(password);
+      await page().clickLogInButton();
 
-  test("TC_LOG_001: Log in with valid credentials", async () => {
-    const email = "uhabiba1135@gmail.com";
-    const password = "T@s1n1221@@@";
-
-    await result.clickLogIn();
-    await result.inputEmail(email);
-    await result.inputPassword(password);
-    await result.clickLogInButton();
-
-    await result.verifyUserLoggedIn(email);
-  });
+      await page().verifyUserLoggedIn(email);
+    },
+  );
 
   test("TC_LOG_002: Log in with a wrong password", async () => {
-    const email = "uhabiba1135@gmail.com";
     const wrongPassword = "Wrong@123";
 
-    await result.clickLogIn();
-    await result.inputEmail(email);
-    await result.inputPassword(wrongPassword);
-    await result.clickLogInButton();
+    await page().clickLogIn();
+    await page().inputEmail(email || "test-user@example.com");
+    await page().inputPassword(wrongPassword);
+    await page().clickLogInButton();
 
-    await result.verifyLoginError();
-    await result.verifyUserLoggedOut();
+    await page().verifyLoginError();
+    await page().verifyUserLoggedOut();
   });
 
   test("TC_LOG_003: Log in with an unregistered email", async () => {
     const email = "nouser_x91@example.com";
     const password = "Any@12345";
 
-    await result.clickLogIn();
-    await result.inputEmail(email);
-    await result.inputPassword(password);
-    await result.clickLogInButton();
+    await page().clickLogIn();
+    await page().inputEmail(email);
+    await page().inputPassword(password);
+    await page().clickLogInButton();
 
-    await result.verifyLoginError();
-    await result.verifyUserLoggedOut();
+    await page().verifyLoginError();
+    await page().verifyUserLoggedOut();
   });
 
-  test("TC_LOG_004: Log out", async () => {
-    const email = "uhabiba1135@gmail.com";
-    const password = "T@s1n1221@@@";
+  test(
+    "TC_LOG_004: Log out",
+    { skip: !email || !password },
+    async () => {
+      // Precondition: user is logged in
+      await page().clickLogIn();
+      await page().inputEmail(email);
+      await page().inputPassword(password);
+      await page().clickLogInButton();
+      await page().verifyUserLoggedIn(email);
 
-    // Precondition: user is logged in
-    await result.clickLogIn();
-    await result.inputEmail(email);
-    await result.inputPassword(password);
-    await result.clickLogInButton();
-    await result.verifyUserLoggedIn(email);
+      // Steps
+      await page().clickLogOut();
+      await page().goBack();
+      await page().refreshPage();
 
-    // Steps
-    await result.clickLogOut();
-    await result.goBack();
-    await result.refreshPage();
+      // Expected result
+      await page().verifyUserLoggedOut();
+      await page().verifyAccountPageNotAccessible(config.baseUrl);
+    },
+  );
 
-    // Expected result
-    await result.verifyUserLoggedOut();
-    await result.verifyAccountPageNotAccessible(url);
-  });
+  test(
+    "TC_LOG_005: Request password recovery",
+    { skip: !process.env.DEMO_SHOP_RECOVERY_EMAIL },
+    async () => {
+      await page().clickLogIn();
+      await page().clickForgotPassword();
+      await page().inputEmail(process.env.DEMO_SHOP_RECOVERY_EMAIL);
+      await page().clickRecover();
 
-  test("TC_LOG_005: Request password recovery", async () => {
-    const email = "wadassi.wui@gmail.com";
-
-    await result.clickLogIn();
-    await result.clickForgotPassword();
-    await result.inputEmail(email);
-    await result.clickRecover();
-
-    await result.verifyRecoveryMessage();
-  });
+      await page().verifyRecoveryMessage();
+    },
+  );
 });

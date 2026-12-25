@@ -1,10 +1,13 @@
 {
   "name": "demowebshop",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Selenium UI test framework for the Tricentis Demo Web Shop",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check": "node --check Pages/Base.js && node --check Pages/LogIn.js && node --check Pages/Registration.js && node --check Test/config.js && node --check Test/browser-fixture.js && node --check Test/LogIn.test.js && node --check Test/Registration.test.js && node --check Test/config.test.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=60000",
+    "test:unit": "node --test Test/config.test.js",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=60000 Test/LogIn.test.js Test/Registration.test.js",
+    "test:ci": "mkdir -p test-results && node --test --test-concurrency=1 --test-timeout=60000 --test-reporter=junit --test-reporter-destination=test-results/junit.xml"
   },
   "repository": {
     "type": "git",
